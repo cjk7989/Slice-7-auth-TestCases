@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWA Slice 7 Auth Test</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 60px auto; padding: 0 20px; }
+        #user-info { background: #f0f0f0; padding: 16px; border-radius: 8px; margin: 20px 0; }
+        a { color: #0078d4; }
+        .error { color: #d13438; }
+    </style>
+</head>
+<body>
+    <h1>SWA Slice 7 Auth Test</h1>
+    <p>This page requires AAD authentication. If you see this, you are logged in.</p>
+    <div id="user-info">Loading user info...</div>
+    <p><a href="/.auth/logout">Logout</a></p>
+    <script>
+        fetch('/.auth/me')
+            .then(r => r.json())
+            .then(data => {
+                const el = document.getElementById('user-info');
+                if (data.clientPrincipal) {
+                    const p = data.clientPrincipal;
+                    el.innerHTML = '<strong>Logged in as:</strong> ' + (p.userDetails || p.userId)
+                        + '<br><strong>Provider:</strong> ' + p.identityProvider
+                        + '<br><strong>Roles:</strong> ' + (p.userRoles || []).join(', ');
+                } else {
+                    el.innerHTML = '<span class="error">Not authenticated</span>';
+                }
+            })
+            .catch(e => {
+                document.getElementById('user-info').innerHTML = '<span class="error">Error: ' + e.message + '</span>';
+            });
+    </script>
+</body>
+</html>
